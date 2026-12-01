@@ -97,9 +97,12 @@ function calculateReport(answers, decision = null, form = standardReport) {
   const priority = confirmed.find(entry => entry.group === form.priorityGroup);
   const leaders = priority ? [priority] : confirmed.filter(entry => entry.level === confirmed[0]?.level);
   const chosen = rank.find(entry => entry.id === decision);
-  const main = chosen ?? (leaders.length === 1 ? leaders[0] : null);
-  const kind = main ? (main.count === 2 ? 'matched' : 'reference') : (leaders.length ? 'tied' : 'open');
-  const suggestions = main ? rank.filter(entry => entry.id !== main.id) : leaders.length ? leaders : rank;
+  const defaultMatch = leaders.reduce((best, entry) =>
+    !best || dimensions[entry.group].points > dimensions[best.group].points ? entry : best, null);
+  const main = chosen ?? defaultMatch ?? rank[0] ?? null;
+  let kind = 'open';
+  if (main) kind = main.count === 1 ? 'reference' : !chosen && leaders.length > 1 ? 'tied' : 'matched';
+  const suggestions = rank.filter(entry => entry.id !== main?.id);
   return { primary: main?.id ?? null, main, kind, dimensions, suggestions, leaders };
 }
 

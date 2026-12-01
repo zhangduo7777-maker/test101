@@ -242,7 +242,7 @@ main { padding-block: 24px calc(36px + env(safe-area-inset-bottom, 0px)); }
 <script src="./extra-stories.js"></script>
 <script src="./quiz-flow.js"></script>
 <script src="./result-actions.js"></script>
-<script src="./report-quiz.js"></script>
+<script src="./report-quiz.js?v=2"></script>
 <script src="./report-notes.js"></script>
 <script src="./report-contexts.js"></script>
 <script src="./report-situations.js"></script>
@@ -997,11 +997,11 @@ function drawChart(items) {
       <details class="chart-explainer"><summary>这些分数怎么来的？</summary><p>${contextual?'每组有三道程度题。「很符合」「有些符合」「不符合」各计 3、2、0 分。满分按你答过的程度题计算，没遇到的题跳过。只选了场景的组显示「仅场景」。':'每组有 3 道贴合程度题，每题从「基本不符合」到「很符合」计 0–3 分。'}场景题用于核对具体难关，图表显示的是本次所想的这一件事。</p></details></section>`;
   }
   function reportRelated(r){
-    const reset=state.decision!==null?button('reset-report-choice','回到本次判定'):'';
+    const reset=state.decision!==null?button('reset-report-choice','回到最初展示的一关'):'';
     if(!r.suggestions.length)return reset;
     const form=reportForm();
-    const cards=list=>list.map(({id,count})=>`<button type="button" data-report-case="${id}" class="choice"><span>${contextualReportNote(form,id)?.headline??stories[id].title}</span><small>${count} 道题指向这里 <span aria-hidden="true">→</span></small></button>`).join('');
-    const title=r.main?'还可以看看这些处境':r.kind==='tied'?'这些难关都有两道题指向':'你可以看看这些单独的线索';
+    const cards=list=>list.map(({id})=>`<button type="button" data-report-case="${id}" class="choice"><span>${contextualReportNote(form,id)?.headline??stories[id].title}</span><small>查看第 ${metadata[id].number} 难 <span aria-hidden="true">→</span></small></button>`).join('');
+    const title=r.leaders.length>1?'换看其他贴近的难关':'还可以看看这些处境';
     return `<section class="panel"><h2>${title}</h2><div class="report-related">${cards(r.suggestions.slice(0,3))}
       ${r.suggestions.length>3?`<details><summary>展开其余 ${r.suggestions.length-3} 个</summary><div class="report-related">${cards(r.suggestions.slice(3))}</div></details>`:''}</div>
       ${reset}</section>`;
@@ -1009,27 +1009,30 @@ function drawChart(items) {
   function detailedResult(r){
     const form=reportForm();
     if(!r.main){
-      const title=r.kind==='tied'?'有几关同时贴近':'这次先保留判断';
-      const intro=r.kind==='tied'?'几种处境得到了同样强的线索。可以先看现在最影响你的一关。':'同一难需要场景和感受两道题彼此印证。这次的回答还没同时指向一关。';
-      const nextStep=r.kind==='open'&&form.onUnclear;
-      return `<article class="narrow choose-page report-open"><h1 tabindex="-1">${title}</h1><p>${intro}</p>
-        ${reportRelated(r)}${nextStep?`<section class="panel"><h2>眼下可以先试一步</h2><p>${nextStep[1]}</p><div class="report-lines"><p>“${nextStep[0]}”</p></div></section>`:''}${reportChart(r)}${ending(false)}</article>`;
+      const [id]=form.sections[0].cases[0];
+      const nextStep=form.onUnclear;
+      const intro='<p>这次的回答还没指向一关，先读一段西游故事，留一点时间给眼前这件事。</p>';
+      return `<article class="result narrow report-result report-open">${resultCover(id,'给你的一段原著参考',intro)}
+        ${nextStep?`<section class="panel"><h2>眼下可以先试一步</h2><p>${nextStep[1]}</p><div class="report-lines"><p>“${nextStep[0]}”</p></div></section>`:''}${reportChart(r)}${ending(false)}</article>`;
     }
     const {id,count,group,scene,statement,levelLabel,sceneHit,levelHit}=r.main;
     const note=contextualReportNote(form,id);
     const {tags,scene:realScene,trap,check,lines}=note??reportNotes[id];
-    const role=r.kind==='reference'?'你选择查看的参考处境':state.decision===null?'这次较贴近的一难':'你选定的当下难关';
-    const summary=`<div class="report-stats"><strong aria-label="两道核对题中有 ${count} 道指向这关">${count}<small> / 2</small></strong><span>${count===2?'场景和感受都指向这里':'这关目前只有一道题提供线索'}</span></div>
+    const tied=r.kind==='tied';
+    const reference=r.kind==='reference';
+    const showAlternativesFirst=r.leaders.length>1;
+    const role=reference?'按这次回答给出的参考处境':tied?'几关相近，先看这一难':state.decision===null?'这次较贴近的一难':'你选定的当下难关';
+    const summary=`<div class="report-stats"><strong aria-label="两道核对题中有 ${count} 道指向这关">${count}<small> / 2</small></strong><span>${reference?'这关目前有一道题提供线索':tied?`还有 ${r.leaders.length-1} 关同样贴近，可以切换查看`:'场景和感受都指向这里'}</span></div>
       <ul class="report-tags" aria-label="本关关键词">${tags.map(tag=>`<li>${tag}</li>`).join('')}</ul>`;
     const evidence=`<section class="panel"><h2>你的哪些答案指向这里</h2>${note?'':`<p>${resultActions[id].perspective}</p>`}
       <div class="report-evidence">${sceneHit?`<p class="report-answer"><strong>${form.sections[group].name}里，你选了</strong>${scene}</p>`:''}
       ${levelHit?`<p class="report-answer"><strong>你觉得这句话${levelLabel}</strong>${statement}</p>`:''}</div></section>`;
     return `<article class="result narrow report-result">${resultCover(id,role,summary,note?.headline)}
-      ${evidence}${reportChart(r)}
+      ${showAlternativesFirst?reportRelated(r):''}${evidence}${reportChart(r)}
       <section class="panel report-brick"><div><h2>现实里会怎么发生</h2><p>${realScene}</p></div>
         <div><h2>哪里容易多耗力</h2><p>${trap}</p></div></section>
-      ${actionPanel(id,'这关可以怎么过',`<div class="report-check"><h3>怎么看出有进展</h3><p>${check}</p></div>`,note?.actions)}
-      ${reportRelated(r)}
+      ${actionPanel(id,reference?'如果这关像你，可以试试':'这关可以怎么过',`<div class="report-check"><h3>怎么看出有进展</h3><p>${check}</p></div>`,note?.actions)}
+      ${showAlternativesFirst?'':reportRelated(r)}
       <section class="panel"><h2>${lines.length===3?'留给自己的三句话':'留给自己的一句话'}</h2><div class="report-lines">${lines.map(line=>`<p>“${line}”</p>`).join('')}</div></section>
       ${button('poster','生成结果卡','button primary save-card')}${ending(true)}</article>`;
   }
