@@ -2,12 +2,14 @@
 
 买家打开链接，输入固定访问码 `7531` 即可开始答题。同一浏览器会记住解锁状态和答题进度。
 
+新版共有 26 题，每题最多四个选项。前两题从四类入口选出十五种具体处境，后面六组题围绕同一件事展开，每组先选场景，再核对三条情况。求职路线区分岗位太少、投递没回音、面试没下文等阶段。没遇到的情况可以跳过。场景与程度题同时支持时，报告才会推荐一关。
+
 ## 本机预览
 
 直接打开 `index.html`，即可预览入口、答题和结果页。完整的行动卡下载可以在浏览器打开静态托管地址后体验。
 
 ## 静态托管
 
-把 `index.html`、`extra-stories.js` 和 `result-art.webp` 放在同一个 HTTPS 静态目录。买家收到页面链接和访问码后即可使用。
+把 `index.html`、`extra-stories.js`、`quiz-flow.js`、`result-actions.js`、`report-quiz.js`、`report-notes.js`、`report-contexts.js`、`report-situations.js`、`result-art.webp` 和 `guided-result-art.webp` 放在同一个 HTTPS 静态目录。买家收到页面链接和访问码后即可使用。
 
 固定码由网页验证。收到转发的链接和码的人也可以进入，浏览器源码中也能查看这个码。

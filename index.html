@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#f6efe2">
-  <meta name="description" content="带着一件卡住的事，从十五种西游处境里找线索，给自己挑一个今天就能试的办法。">
+  <meta name="description" content="从失恋、失业、家庭、生活变故或说不清的累开始，答 26 题，看看你最近卡在西游里的哪一难。">
   <title>九九八十一难，你最近卡在哪一难？</title>
   <style>
 :root {
@@ -84,8 +84,8 @@ main { padding-block: 24px calc(36px + env(safe-area-inset-bottom, 0px)); }
 .result-cover { border-radius: 9px; overflow: hidden; color: white; background: var(--night); }
 .cover-image { background: var(--case-color, #855b58); }
 .cover-image > img { display: block; width: 100%; height: auto; max-height: 440px; object-fit: contain; }
-.story-tile { position: relative; width: min(100%, 440px); aspect-ratio: 1; margin-inline: auto; overflow: hidden; }
-.story-tile img { position: absolute; top: 0; left: 0; width: 300%; height: 200%; max-width: none; transform: translate(var(--tile-x), var(--tile-y)); }
+.story-tile { position: relative; width: min(100%, 440px); aspect-ratio: var(--tile-ratio, 1); margin-inline: auto; overflow: hidden; }
+.story-tile img { position: absolute; top: 0; left: 0; width: var(--sheet-width, 300%); height: 200%; max-width: none; transform: translate(var(--tile-x), var(--tile-y)); }
 .original-summary { padding: 12px 17px 15px; color: #eee3ec; font-size: 14px; line-height: 1.65; }
 .original-summary strong { margin-right: .55em; color: var(--gold); }
 .cover-copy { padding: 22px 23px 23px; }
@@ -155,9 +155,7 @@ main { padding-block: 24px calc(36px + env(safe-area-inset-bottom, 0px)); }
   .result-actions .button { padding-inline: 8px; }
 }
 
-.home-note { max-width: 660px; padding-block: 21px 4px; }
-.home-note h2 { font: 700 21px/1.4 var(--serif); }
-.home-note p, .choose-page > p:not(.kicker) { color: var(--muted); line-height: 1.75; margin-top: 6px; }
+.choose-page > p:not(.kicker) { color: var(--muted); line-height: 1.75; margin-top: 6px; }
 .q-hint { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
 .choose-page h1 { margin: 9px 0; font: 700 clamp(29px,5vw,41px)/1.4 var(--serif); }
 .choices .choice { width: 100%; line-height: 1.6; }
@@ -171,6 +169,54 @@ main { padding-block: 24px calc(36px + env(safe-area-inset-bottom, 0px)); }
 .bottom-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 12px; }
 .score-row { grid-template-columns: minmax(74px,6.5em) minmax(5px,1fr) 38px; }
 .legacy-return { display: block; margin: 14px auto; }
+.guided-question .question-panel { margin-top: 18px; }
+.guided-question .q-hint { margin: 8px 0 0; line-height: 1.6; }
+.guided-question .choices { gap: 8px; margin-top: 16px; }
+.guided-question .choice { min-height: 49px; padding: 10px 13px; font-weight: 560; }
+.guided-question .choice.soft { background: transparent; color: var(--muted); }
+.guided-question .choice.soft[aria-pressed=true] { background: #f9eae2; }
+.guided-question .progress-row { padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+.guided-action + .guided-action { margin-top: 15px; padding-top: 15px; border-top: 1px solid var(--border); }
+.action-example { margin-top: 6px; }
+.action-example summary { min-height: 44px; align-content: center; color: var(--red); font-size: 14px; font-weight: 650; cursor: pointer; }
+.report-quiz .progress-row { padding-bottom: 0; border-bottom: 0; }
+.report-quiz .quiz-nav { justify-content: space-between; }
+.report-quiz .q-hint { margin-bottom: 3px; }
+.report-quiz .question-panel h1 { text-wrap: balance; }
+.report-result .cover-copy > p:not(.kicker) { color: #eee3ec; line-height: 1.7; }
+.report-result .cover-copy h1 { text-wrap: balance; }
+.cover-story { display: block; margin-top: 2px; }
+.report-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 17px; padding-block: 12px; border-block: 1px solid #ffffff38; }
+.report-stats strong { color: var(--gold); font: 700 35px/1 var(--serif); white-space: nowrap; }
+.report-stats strong small { font: 600 16px var(--sans); }
+.report-stats span { color: #eee3ec; font-size: 13px; line-height: 1.55; }
+.report-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 13px 0 0; padding: 0; list-style: none; }
+.report-tags li { padding: 4px 9px; border-radius: 4px; font-size: 12px; background: #fff6e318; color: #fce7b9; }
+.report-chart { display: grid; gap: 11px; margin: 14px 0 8px; padding: 0; list-style: none; }
+.panel .report-chart { padding-left: 0; margin: 14px 0 8px; }
+.panel .report-chart li { display: grid; grid-template-columns: 8em 1fr 3em; gap: 7px; align-items: center; min-height: 25px; margin: 0; font-size: 13px; }
+.report-track { height: 9px; overflow: hidden; border-radius: 3px; background: #ebdfd0; }
+.report-track span { display: block; height: 100%; width: var(--bar-width); background: var(--bar-color); border-radius: inherit; }
+.report-chart strong { text-align: right; font-variant-numeric: tabular-nums; }
+.chart-explainer summary { min-height: 40px; align-content: center; color: var(--muted); font-size: 13px; cursor: pointer; }
+.report-evidence, .report-lines { display: grid; gap: 8px; }
+.report-evidence { margin-top: 12px; }
+.report-answer { padding: 9px 11px; border-left: 2px solid var(--border); background: #f5ebdc; }
+.report-answer strong { display: block; margin-bottom: 2px; font-size: 13px; }
+.report-brick { display: grid; gap: 13px; }
+.report-brick > div + div { padding-top: 13px; border-top: 1px solid var(--border); }
+.report-related { display: grid; gap: 6px; margin-top: 9px; }
+.report-related .choice { min-height: 48px; font-size: 14px; padding: 9px 11px; }
+.report-related small { color: var(--muted); font-size: 12px; text-align: right; }
+.report-related details[open] { margin-bottom: 0; }
+.report-related summary { min-height: 44px; align-content: center; color: var(--red); cursor: pointer; }
+.report-check { margin-top: 15px; padding: 12px; background: #f3e7d6; border-radius: 4px; }
+.report-lines p { margin: 0; padding: 8px 12px; border-left: 2px solid #bf946c; background: #f5ebdc; }
+.report-open .report-related { margin-top: 12px; }
+@media (min-width: 641px) {
+  .report-brick { grid-template-columns: 1fr 1fr; gap: 20px; }
+  .report-brick > div + div { padding: 0 0 0 19px; border-top: 0; border-left: 1px solid var(--border); }
+}
 
 </style>
 </head>
@@ -194,6 +240,12 @@ main { padding-block: 24px calc(36px + env(safe-area-inset-bottom, 0px)); }
   <div id="notice" role="status" aria-live="polite" class="sr-only"></div>
   </div>
 <script src="./extra-stories.js"></script>
+<script src="./quiz-flow.js"></script>
+<script src="./result-actions.js"></script>
+<script src="./report-quiz.js"></script>
+<script src="./report-notes.js"></script>
+<script src="./report-contexts.js"></script>
+<script src="./report-situations.js"></script>
 <script>
 const accessKey = 'xiyou-81-access-static-v1';
 const accessForm = document.getElementById('access-form');
@@ -227,14 +279,17 @@ accessForm.addEventListener('submit', event => {
   showAssessment(true);
 });
 
-async function loadPosterArt(container, tile = null) {
+async function loadPosterArt(container) {
   const image = container.querySelector('.cover-image img');
   if (!image) return null;
   try { await image.decode(); } catch { return null; }
-  const width = image.naturalWidth / (tile === null ? 1 : 3);
-  const height = image.naturalHeight / (tile === null ? 1 : 2);
-  const left = tile === null ? 0 : (tile % 3) * width;
-  const top = tile === null ? 0 : Math.floor(tile / 3) * height;
+  const columns = Number(image.dataset.columns) || 1;
+  const rows = Number(image.dataset.rows) || 1;
+  const tile = Number(image.dataset.tile) || 0;
+  const width = image.naturalWidth / columns;
+  const height = image.naturalHeight / rows;
+  const left = (tile % columns) * width;
+  const top = Math.floor(tile / columns) * height;
   return { image, width, height, left, top };
 }
 
@@ -387,7 +442,7 @@ const shortSynopses = [
 ];
 if(location.hash==='#v1'){
   const legacyLink=document.createElement('a');
-  legacyLink.href='#v2';legacyLink.className='frame legacy-return';legacyLink.textContent='← 返回新版测评';
+  legacyLink.href='#v7';legacyLink.className='frame legacy-return';legacyLink.textContent='← 返回新版测评';
   document.querySelector('main').before(legacyLink);
 const app = document.getElementById('app');
 const notice = document.getElementById('notice');
@@ -704,11 +759,19 @@ const baseStories = [
   {"title":"凤仙郡求雨","tag":"请求已经发出，生活也跟着按了暂停","anchor":"请求已经送到，答复还要等；我想先把等消息的这段时间安排好。","bridge":"凤仙郡盼雨很久，悟空上天询问，才知道久候之外还有要弄清的条件。给等待一个下次查看的时间，今天便有机会做点别的。","qs":[["最后一次发出请求后，现在走到哪步？","材料齐了，已经交出去，正等回复","已联系过，还不确定对方是否收齐","还没发出，或这事能自己继续"],["上次等消息的半天，你做了什么？","反复查看进度，别的能做的事也搁下了","查过几次，偶尔被打断","我能照常安排自己的事"],["如果今天还收不到回复，你清楚何时跟进吗？","还没有时间点，常常想起来就查","大概知道哪一天，但还没安排","已有清楚安排，或根本无需等回复"]],"plans":[["约好下一次查看的时间","看一眼对方此前说的时间，给自己设一个合理的跟进提醒。在提醒之前，挑一件不用等回复的小事做完。","日历里有一个提醒，手上多一项已经完成的事。","我在等___回复___。我会在___跟进。今天先把___做完。"],["面试完，一上午都在刷新聊天框","按招聘方说的反馈时间设提醒。今天先找另一家合适的公司，投一份针对岗位改过的简历。","留下一次跟进提醒和一条新投递记录。","您好，我是___，上周参加了___岗位面试。想了解目前进展和大概的反馈时间，谢谢。"],["维修工说会联系，却一直没给上门时间","找到报修单号，约一个方便接电话的时段，问客服最迟何时回电，再安排今天其他事情。","有一个下次核实的时间点。","报修单___还在等安排。我今天___可以接电话，方便告知预计何时确认上门时间吗？"]],"alias":["求雨"]},
   {"title":"通天河落水","tag":"快收尾了，突然要返工","anchor":"东西已经做了大半，一次临门变化让我以为整份都要重来。","bridge":"经卷落水，师徒上岸后把经卷摊开晾晒。一场意外让很多页湿了，也还有能保住的页。返工时同样值得先数一数留下了什么。","qs":[["这次变动发生时，事情大概走到哪？","已经快交付或收尾，只差最后几步","完成了一部分，收尾还早","还没开始，或没有临时变动"],["听到要重做时，你检查过哪些部分还能用吗？","第一反应是从头来，其实不少内容还能留","粗看过，尚未分清重做的范围","没有这种返工，或已确认没什么可留"],["眼下只给你十分钟，你最想先保住什么？","已经做好的版本和记录，免得越改越乱","想先看看哪部分还能用","目前没有可保留的旧成果"]],"plans":[["保住现有版本，只找最要紧的返工点","先留存眼前的版本，写下仍能用的一处和必须修的一处。请接收的人确认改到什么程度就算完成。","保住一个版本，确认一条验收条件。","我已保留___。这次只需先改___，改到___就可以交。这样理解对吗？"],["快交稿才收到新要求","复制一份交付前版本。把新要求对应到具体页，先向对方确认哪两页必须改，其他页能否沿用。","有一份原稿，和一条确认过的修改范围。","我会先改第___页的___。其余部分沿用上一版，可以吗？"],["出发前车次变了，担心整趟行程泡汤","打开行程单，分两列记下受影响的一段和仍可使用的预订，只先核对最早受影响的那一项。","知道先改哪一段，保住一项可沿用的安排。","变化的是___到___这一段。___仍能用。我先联系___核对改签时间。"]],"alias":["老鼋","老龟"]}
 ];
-function editionApp(legacy){
+function editionApp(version){
   const root=document.getElementById('app');
   const notice=document.getElementById('notice');
-  const stories=legacy?baseStories:[...baseStories,...extraStories];
-  const metadata=legacy?trials:[...trials,...extraStories];
+  const legacy=version==='v2';
+  const guided=version==='v4';
+  const latest=version==='v7';
+  const contextual=version==='v6'||latest;
+  const detailed=version==='v5'||contextual;
+  const reportLength=latest?situationForms[0][0].questions.length:contextual?contextForms[0].questions.length:standardReport.questions.length;
+  const modern=guided||detailed;
+  const addedStories=modern?[...extraStories,...guidedStories]:extraStories;
+  const stories=legacy?baseStories:[...baseStories,...addedStories];
+  const metadata=legacy?trials:[...trials,...addedStories];
 function drawChart(items) {
   const canvas = document.getElementById('radar');
   const ctx = canvas.getContext('2d');
@@ -745,7 +808,7 @@ function drawChart(items) {
   items.forEach((item, index) => ctx.fillText(item.trial.label, ...at(index, 128)));
 }
 
-  const storeKey=legacy?'xiyou-81-assessment-v2':'xiyou-81-assessment-v3';
+  const storeKey='xiyou-81-assessment-'+version;
   const modes=['通用','工作','生活'];
   const dimensions=stories.length, fullScore=6;
   const question=(index,round)=>({index,round,key:index+':'+round});
@@ -753,7 +816,7 @@ function drawChart(items) {
   const coreOrder=[9,0,10,1,11,2,12,3,13,4,14,5,6,7,8].map(i=>question(i,0));
   const validKeys=new Set(stories.flatMap((_,i)=>[0,1,2].map(round=>question(i,round).key)));
   const validAnswer=v=>[0,1,2].includes(v);
-  const fresh=()=>({step:-1,answers:{},decision:null,mode:0});
+  const fresh=()=>guided?{step:-1,path:[]}:detailed?{step:-1,answers:[],decision:null}:{step:-1,answers:{},decision:null,mode:0};
   function questionOrder(answers){
     if(legacy)return legacyOrder;
     const followUps=coreOrder.filter(q=>answers[q.key]>0);
@@ -766,6 +829,24 @@ function drawChart(items) {
   function readSaved(){
     try{
       const x=JSON.parse(localStorage.getItem(storeKey));
+      if(guided){
+        const path=restoreGuidedPath(x?.path);
+        const step=Number.isInteger(x?.step)?Math.max(-1,Math.min(x.step,path.length)):-1;
+        return {step,path};
+      }
+      if(detailed){
+        const answers=[];
+        if(Array.isArray(x?.answers)){
+          for(const value of x.answers.slice(0,reportLength)){
+            if(!Number.isInteger(value)||value<0||value>3)break;
+            if(latest&&!latestSituationForm(answers).questions[answers.length].options[value])break;
+            answers.push(value);
+          }
+        }
+        const step=Number.isInteger(x?.step)?Math.max(-1,Math.min(x.step,answers.length)):-1;
+        const decision=Number.isInteger(x?.decision)&&x.decision>=0&&x.decision<dimensions?x.decision:null;
+        return {step,answers,decision};
+      }
       if(!x?.answers||!Number.isInteger(x.step))return fresh();
       const saved=legacy&&Array.isArray(x.answers)
         ?Object.fromEntries(x.answers.slice(0,legacyOrder.length).map((v,i)=>[legacyOrder[i].key,v]))
@@ -775,19 +856,6 @@ function drawChart(items) {
       return {step,answers,decision:Number.isInteger(x.decision)&&x.decision>=-1&&x.decision<dimensions?x.decision:null,mode:validAnswer(x.mode)?x.mode:0};
     }catch{}
     return fresh();
-  }
-  function legacyLinks(){
-    const links=[];
-    if(legacy)links.push('<a href="./">打开新版测评</a>');
-    for(const version of ['v2','v1']){
-      if(legacy&&version==='v2')continue;
-      try{
-        if(JSON.parse(localStorage.getItem('xiyou-81-assessment-'+version))?.answers?.length){
-          links.push(`<a href="#${version}">打开${version==='v2'?'九种处境版':'初版'}答题记录</a>`);
-        }
-      }catch{}
-    }
-    return links.length?`<nav class="bottom-links">${links.join('')}</nav>`:'';
   }
   let state=readSaved(), directory=false, term='', preview=null, confirmRestart=false, scoresOpen=false;
   function save(){
@@ -813,16 +881,38 @@ function drawChart(items) {
   }
   const button=(action,label,style='text-button')=>`<button type="button" class="${style}" data-do="${action}">${label}</button>`;
   const smallArrow='<span class="arrow" aria-hidden="true">→</span>';
+  const guidedCurrent=()=>guidedPage(state.path.slice(0,state.step));
+  const reportForm=()=>latest?latestSituationForm(state.answers):contextual?(contextForms[state.answers[0]]??contextForms[3]):standardReport;
+  const detailedCurrent=()=>calculateReport(state.answers,state.decision,reportForm());
+  function nextStep(){
+    return guided?state.path.length:detailed?state.answers.length:resumeStep(state.answers);
+  }
   function welcome(){
-    const order=questionOrder(state.answers);
-    const carry=resumeStep(state.answers,order);
-    const label=carry===order.length?'查看上次结果':carry?'继续答题':'带着这件事开始';
+    const carry=nextStep();
+    const complete=guided?!guidedPage(state.path).options:carry===(detailed?reportLength:questionOrder(state.answers).length);
+    const label=complete?'查看上次结果':carry?'继续答题':'带着这件事开始';
     return `<section class="hero"><div class="hero-copy"><p class="kicker">西游记 · 九九八十一难</p>
       <h1 tabindex="-1"><span>你最近卡在</span><span>哪一难？</span></h1>
-      <p>一段日常突然结束，事情全堆在一起，或走了很久还卡在同一道门槛？想一件最近占着你心思的事，带着它走完这段取经路。</p>
+      <p>想一件最近占着你心思的事。${latest?'答完题，看看你对应哪一难，眼下有什么能帮你松一点。':contextual?'可以是刚分手、家里的一桩心事，也可以是工作或学业。用 25 题看看，取经路上哪一幕与你眼下最接近。':detailed?'用 24 题回看它从哪里开始卡住，看看取经路上哪一幕与你眼下最接近。':guided?'最多答 4 题，看看它像取经路上的哪一幕，有没有一步现在就能试。':'想想一段突然结束的日常、一堆赶到一起的事，或一道怎么也过不去的门槛。'}</p>
       ${button('start',label+smallArrow,'button')}</div><figure class="hero-art"><img src="${embeddedArt[5]}" alt="师徒停在火焰山前"></figure></section>
-      <section class="home-note"><h2>答完，你会带走什么？</h2><p>看看取经路上哪一幕像你，回看自己的答题线索，再挑一件今天就能做的小事。相近的结果会多问一句，让你自己辨一辨。</p></section>
-      ${legacyLinks()}`;
+      ${latest?'':'<nav class="bottom-links"><a href="#v7">打开新版测评</a></nav>'}`;
+  }
+  function guidedQuiz(page){
+    const phase=['说清发生了什么','找到卡住的那一步','核对一个细节','再辨一辨'][state.step];
+    return `<section class="narrow guided-question"><div class="progress-row"><span>${phase}</span><strong>第 ${state.step+1} 题</strong></div>
+      <div class="question-panel"><h1 tabindex="-1" id="question-title">${page.prompt}</h1><p class="q-hint">${page.hint}</p>
+      <div class="choices" role="group" aria-labelledby="question-title">${page.options.map(([label],i)=>`<button type="button" class="choice${label===guidedNoMatch[0]?' soft':''}" data-guide-answer="${i}" aria-pressed="${state.path[state.step]===i}">${label}${smallArrow}</button>`).join('')}</div>
+      <nav class="quiz-nav">${button('back',state.step?'← 上一题':'← 回首页')}</nav></div></section>`;
+  }
+  function detailedQuiz(){
+    const form=reportForm(), q=form.questions[state.step], step=state.step+1, total=form.questions.length;
+    const hint=q.type==='context'?(latest&&step===1?'如果几件事一起涌来，先想眼下最想说的那一件。':'接下来都想着刚选的这件事来答。'):q.type==='scene'?'继续想同一件事，选最明显的一项。':'这句话有多符合你刚才想到的事？';
+    return `<section class="narrow guided-question report-quiz">
+      <div class="progress-row"><span>${form.sections[q.group]?.name??(step===1?'先选一件事':'说具体一点')}</span><strong>第 ${step} / ${total} 题</strong></div>
+      <div class="progress" role="progressbar" aria-label="答题进度" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${step}"><span style="width:${100*step/total}%"></span></div>
+      <div class="question-panel"><h1 tabindex="-1" id="question-title">${q.prompt}</h1><p class="q-hint">${hint}</p>
+      <div class="choices" role="group" aria-labelledby="question-title">${q.options.map((label,i)=>`<button type="button" class="choice${i===3&&(q.type==='scene'||(contextual&&q.type==='level'))?' soft':''}" data-report-answer="${i}" aria-pressed="${state.answers[state.step]===i}">${label}${smallArrow}</button>`).join('')}</div>
+      <nav class="quiz-nav">${button('back',state.step?'← 上一题':'← 回首页')}${state.answers.length===total?button('review-report','查看结果'):''}</nav></div></section>`;
   }
   function quiz(){
     const order=questionOrder(state.answers);
@@ -862,26 +952,97 @@ function drawChart(items) {
   }
   function ending(hasCard){
     return `${hasCard?'<div class="poster" hidden><p>长按图片保存，或点下方下载。</p><img alt="这次的西游行动卡"><a class="button" download="西游行动卡.png">下载行动卡</a></div>':''}
-      <nav class="bottom-links">${button('back','← 修改答案')}${button('ask-restart','换件事重测')}</nav>
+      <nav class="bottom-links">${detailed?button('change-report','回看我的答案'):guided?button('change-guide',hasCard?'这个结果不太像我':'重新选入口'):button('back','← 修改答案')}${contextual?button('change-report-context','改选情境'):''}${button('ask-restart','换件事重测')}</nav>
       ${confirmRestart?`<div class="panel" role="group" aria-label="确认重测"><p>重新开始会替换这次的答题进度。</p>${button('restart','开始新测试','button primary')} ${button('keep','保留本次','button')}</div>`:''}`;
   }
   function resultArt(i){
     if(i<baseStories.length)return `<img src="${embeddedArt[i]}" alt="${stories[i].title}的西游插画">`;
-    const tile=i-baseStories.length;
-    const x=-(tile%3)*100/3, y=-Math.floor(tile/3)*50;
-    return `<div class="story-tile" style="--tile-x:${x}%;--tile-y:${y}%"><img src="./result-art.webp" alt="${stories[i].title}的西游插画"></div>`;
+    const firstNewCase=baseStories.length+extraStories.length;
+    const newArt=i>=firstNewCase;
+    const tile=i-(newArt?firstNewCase:baseStories.length);
+    const columns=newArt?2:3;
+    const x=-(tile%columns)*100/columns, y=-Math.floor(tile/columns)*50;
+    const size=newArt?'--sheet-width:200%;--tile-ratio:1.5;':'';
+    return `<div class="story-tile" style="${size}--tile-x:${x}%;--tile-y:${y}%"><img src="./${newArt?'guided-result-art.webp':'result-art.webp'}" data-tile="${tile}" data-columns="${columns}" data-rows="2" alt="${stories[i].title}的西游插画"></div>`;
+  }
+  function resultCover(i,role,summary='',headline=''){
+    const s=stories[i], t=metadata[i];
+    return `<section class="result-cover" style="--case-color:${t.color}"><div class="cover-copy"><p class="kicker">${role}${headline?`<span class="cover-story">第 ${t.number} 难 · ${s.title}</span>`:` · 第 ${t.number} 难`}</p><h1 tabindex="-1">${headline||s.title}</h1>${headline?'':`<p>${s.tag}</p>`}${summary}</div>
+      <figure><div class="cover-image">${resultArt(i)}</div><figcaption class="original-summary"><strong>原著 · ${t.chapters}</strong>${shortSynopses[i]||s.synopsis}</figcaption></figure></section>`;
+  }
+  function actionPanel(i,title,footer='',actions=resultActions[i].actions){
+    return `<section class="panel action-panel" id="action-panel"><h2>${title}</h2>
+      ${actions.map(({title,text,script},index)=>`<section class="guided-action"><h3>${title}</h3><p>${text}</p>
+        ${script?`<details class="action-example"><summary>看看可以怎么说</summary><p class="template">${script}</p><button class="text-button" type="button" data-copy-action="${index}">复制示例</button></details>`:''}</section>`).join('')}${footer}</section>`;
+  }
+  function guidedResult(page){
+    if(page.primary===null){
+      return `<article class="narrow choose-page"><h1 tabindex="-1">这次先保留判断</h1>
+        <p>选项都不太像你眼前的情况。可以重选一个入口，或者先留着这件事，等有新的线索再回来。</p>
+        <section class="panel"><h2>想再理一理的话</h2><p>回想最近一次停下来的时候，看看当时哪件事本来应该发生，却没发生。先记住那一个片段就好。</p></section>${ending(false)}</article>`;
+    }
+    const {perspective}=resultActions[page.primary];
+    return `<article class="result narrow">${resultCover(page.primary,'这次最接近的一难')}
+      <section class="panel bridge"><h2>你卡住的这一步</h2><p>${perspective}</p><p class="clue"><strong>你刚才选了</strong>　${page.clue}</p></section>
+      ${actionPanel(page.primary,'挑一步试试')}
+      ${button('poster','生成行动卡','button primary save-card')}${ending(true)}</article>`;
+  }
+  function reportChart(r){
+    return `<section class="panel"><h2>六方面的答题线索</h2><p>条越长，这一方面的体验在你的回答里越明显。</p>
+      <ul class="report-chart">${r.dimensions.map(({name,color,points,answered,hasScene})=>{
+        const max=contextual?answered*3:9;
+        const value=max?points+'/'+max:hasScene?'仅场景':'未涉及';
+        return `<li><span>${name}</span><span class="report-track" aria-hidden="true"><span style="--bar-width:${max?points*100/max:0}%;--bar-color:${color}"></span></span><strong>${value}</strong></li>`;
+      }).join('')}</ul>
+      <details class="chart-explainer"><summary>这些分数怎么来的？</summary><p>${contextual?'每组有三道程度题。「很符合」「有些符合」「不符合」各计 3、2、0 分。满分按你答过的程度题计算，没遇到的题跳过。只选了场景的组显示「仅场景」。':'每组有 3 道贴合程度题，每题从「基本不符合」到「很符合」计 0–3 分。'}场景题用于核对具体难关，图表显示的是本次所想的这一件事。</p></details></section>`;
+  }
+  function reportRelated(r){
+    const reset=state.decision!==null?button('reset-report-choice','回到本次判定'):'';
+    if(!r.suggestions.length)return reset;
+    const form=reportForm();
+    const cards=list=>list.map(({id,count})=>`<button type="button" data-report-case="${id}" class="choice"><span>${contextualReportNote(form,id)?.headline??stories[id].title}</span><small>${count} 道题指向这里 <span aria-hidden="true">→</span></small></button>`).join('');
+    const title=r.main?'还可以看看这些处境':r.kind==='tied'?'这些难关都有两道题指向':'你可以看看这些单独的线索';
+    return `<section class="panel"><h2>${title}</h2><div class="report-related">${cards(r.suggestions.slice(0,3))}
+      ${r.suggestions.length>3?`<details><summary>展开其余 ${r.suggestions.length-3} 个</summary><div class="report-related">${cards(r.suggestions.slice(3))}</div></details>`:''}</div>
+      ${reset}</section>`;
+  }
+  function detailedResult(r){
+    const form=reportForm();
+    if(!r.main){
+      const title=r.kind==='tied'?'有几关同时贴近':'这次先保留判断';
+      const intro=r.kind==='tied'?'几种处境得到了同样强的线索。可以先看现在最影响你的一关。':'同一难需要场景和感受两道题彼此印证。这次的回答还没同时指向一关。';
+      const nextStep=r.kind==='open'&&form.onUnclear;
+      return `<article class="narrow choose-page report-open"><h1 tabindex="-1">${title}</h1><p>${intro}</p>
+        ${reportRelated(r)}${nextStep?`<section class="panel"><h2>眼下可以先试一步</h2><p>${nextStep[1]}</p><div class="report-lines"><p>“${nextStep[0]}”</p></div></section>`:''}${reportChart(r)}${ending(false)}</article>`;
+    }
+    const {id,count,group,scene,statement,levelLabel,sceneHit,levelHit}=r.main;
+    const note=contextualReportNote(form,id);
+    const {tags,scene:realScene,trap,check,lines}=note??reportNotes[id];
+    const role=r.kind==='reference'?'你选择查看的参考处境':state.decision===null?'这次较贴近的一难':'你选定的当下难关';
+    const summary=`<div class="report-stats"><strong aria-label="两道核对题中有 ${count} 道指向这关">${count}<small> / 2</small></strong><span>${count===2?'场景和感受都指向这里':'这关目前只有一道题提供线索'}</span></div>
+      <ul class="report-tags" aria-label="本关关键词">${tags.map(tag=>`<li>${tag}</li>`).join('')}</ul>`;
+    const evidence=`<section class="panel"><h2>你的哪些答案指向这里</h2>${note?'':`<p>${resultActions[id].perspective}</p>`}
+      <div class="report-evidence">${sceneHit?`<p class="report-answer"><strong>${form.sections[group].name}里，你选了</strong>${scene}</p>`:''}
+      ${levelHit?`<p class="report-answer"><strong>你觉得这句话${levelLabel}</strong>${statement}</p>`:''}</div></section>`;
+    return `<article class="result narrow report-result">${resultCover(id,role,summary,note?.headline)}
+      ${evidence}${reportChart(r)}
+      <section class="panel report-brick"><div><h2>现实里会怎么发生</h2><p>${realScene}</p></div>
+        <div><h2>哪里容易多耗力</h2><p>${trap}</p></div></section>
+      ${actionPanel(id,'这关可以怎么过',`<div class="report-check"><h3>怎么看出有进展</h3><p>${check}</p></div>`,note?.actions)}
+      ${reportRelated(r)}
+      <section class="panel"><h2>${lines.length===3?'留给自己的三句话':'留给自己的一句话'}</h2><div class="report-lines">${lines.map(line=>`<p>“${line}”</p>`).join('')}</div></section>
+      ${button('poster','生成结果卡','button primary save-card')}${ending(true)}</article>`;
   }
   function result(r){
     if(preview===null&&r.kind==='compare')return comparison(r);
     const i=preview===null?r.primary:preview;
     if(i===null)return neutral(r);
-    const s=stories[i], t=metadata[i], entry=r.entries[i], browsing=preview!==null;
+    const s=stories[i], entry=r.entries[i], browsing=preview!==null;
     const role=browsing?'参考阅读':r.kind==='chosen'?'你选定的当下难关':'这次最接近的一难';
     const next=r.near.filter(e=>e.i!==i);
     const evidence=entry.hits.slice().sort((a,b)=>b.v-a.v);
     return `<article class="result narrow">${browsing?button('return-result','← 回到本次判断'):''}
-      <section class="result-cover" style="--case-color:${t.color}"><div class="cover-copy"><p class="kicker">${role} · 第 ${t.number} 难</p><h1 tabindex="-1">${s.title}</h1><p>${s.tag}</p></div>
-      <figure><div class="cover-image">${resultArt(i)}</div><figcaption class="original-summary"><strong>原著 · ${t.chapters}</strong>${shortSynopses[i]||s.synopsis}</figcaption></figure></section>
+      ${resultCover(i,role)}
       <section class="panel bridge"><h2>放到你这件事</h2><p>${s.bridge}</p>${evidence.length&&!browsing?`<p class="clue"><strong>你刚才选过</strong>　${evidence[0].a}</p>`:''}</section>
       ${planBlock(i)}${button('poster','生成这张行动卡','button primary save-card')}
       <details class="panel"><summary>回看答题线索</summary>${evidence.length?`<ul class="signals">${evidence.map(h=>`<li>${h.q}<br><strong>${h.a}</strong></li>`).join('')}</ul>`:'<p>你的回答里暂时没有指向这项处境的线索。</p>'}</details>
@@ -906,17 +1067,20 @@ function drawChart(items) {
     let r;
     if(directory)root.innerHTML=directoryPage();
     else if(state.step<0)root.innerHTML=welcome();
+    else if(detailed)root.innerHTML=state.step<reportLength?detailedQuiz():detailedResult(detailedCurrent());
+    else if(guided){
+      const page=guidedCurrent();
+      root.innerHTML=page.options?guidedQuiz(page):guidedResult(page);
+    }
     else if(state.step<questionOrder(state.answers).length)root.innerHTML=quiz();
     else{r=report(state.answers,state.decision);root.innerHTML=result(r);const canvas=document.getElementById('radar');if(canvas)drawChart(r.entries.map(e=>({score:e.score,trial:metadata[e.i]})));}
     if(move){window.scrollTo(0,0);root.querySelector('h1')?.focus({preventScroll:true});}
   }
   function move(step){state.step=step;preview=null;directory=false;confirmRestart=false;scoresOpen=false;save();render();}
-  function copy(button){
-    const i=preview??report(state.answers,state.decision).primary;
-    if(i===null)return;
-    const message=stories[i].plans[state.mode][3];
+  function copyMessage(button,message,holder){
     function manual(){
-      const holder=root.querySelector('.template');holder.textContent='';
+      if(!holder.isConnected)return;
+      holder.textContent='';
       const area=document.createElement('textarea');area.value=message;area.rows=4;area.readOnly=true;area.setAttribute('aria-label','可长按复制的话术');
       holder.append(area);area.focus();area.select();button.textContent='长按选中文字复制';
     }
@@ -924,23 +1088,41 @@ function drawChart(items) {
     navigator.clipboard.writeText(message).then(()=>{button.textContent='已复制';notice.textContent='已复制行动话术';},manual);
   }
   async function poster(button){
-    const i=preview??report(state.answers,state.decision).primary;if(i===null)return;
+    const current=detailed?detailedCurrent():null;
+    const i=detailed?current.primary:guided?guidedCurrent().primary:(preview??report(state.answers,state.decision).primary);
+    if(i===null)return;
+    const note=detailed?contextualReportNote(reportForm(),i):null;
     const mode=state.mode, box=root.querySelector('.poster');
-    const art=await loadPosterArt(root,i<baseStories.length?null:i-baseStories.length);
+    const art=await loadPosterArt(root);
     if(!box.isConnected||mode!==state.mode)return;
-    const s=stories[i],t=metadata[i],p=s.plans[state.mode], canvas=document.createElement('canvas');
+    const s=stories[i],t=metadata[i],canvas=document.createElement('canvas');
     canvas.width=840;const ctx=canvas.getContext('2d');if(!ctx){notice.textContent='当前浏览器无法生成图片，可以截屏保存。';return;}
     function wrap(value,font){
       ctx.font=font;const lines=[];let line='';
       for(const c of value){if(line&&ctx.measureText(line+c).width>724){lines.push(line);line='';}line+=c;}if(line)lines.push(line);return lines;
     }
+    let actions;
+    if(modern){
+      actions=(note?.actions??resultActions[i].actions).flatMap(({title,text})=>[
+        [title,'700 31px sans-serif','#922f31',51],
+        [text,'30px sans-serif','#302438',49],
+      ]);
+    }else{
+      const [title,text,done]=s.plans[state.mode];
+      actions=[
+        ['今天先试 · '+title,'700 31px sans-serif','#922f31',51],
+        [text,'30px sans-serif','#302438',49],
+        [done,'27px sans-serif','#66576a',45],
+      ];
+    }
     const cards=[
       [preview===null?'我的西游过关手记':'西游过关手记 · 参考阅读','600 26px sans-serif','#922f31',40],
       ['第'+t.number+'难 · '+s.title,'700 48px serif','#302438',64],
-      [s.tag,'30px sans-serif','#66576a',48],
-      ['今天先试 · '+p[0],'700 31px sans-serif','#922f31',51],
-      [p[1],'30px sans-serif','#302438',49],
-      [p[2],'27px sans-serif','#66576a',45]
+      [note?.headline??s.tag,'30px sans-serif','#66576a',48],
+      ...(detailed?[
+        [current.main.count+' 道题指向这关 · '+(note?.tags??reportNotes[i].tags).join(' / '),'600 25px sans-serif','#922f31',43],
+      ]:[]),
+      ...actions,
     ].map(([value,font,color,lh])=>({lines:wrap(value,font),font,color,lh}));
     const artHeight=posterArtHeight(art,canvas.width);
     canvas.height=artHeight+54+cards.reduce((h,c)=>h+c.lines.length*c.lh+16,0)+48;
@@ -954,6 +1136,37 @@ function drawChart(items) {
   root.addEventListener('toggle',event=>{if(event.target.classList.contains('breakdown'))scoresOpen=event.target.open;},true);
   document.addEventListener('click',event=>{
     const b=event.target.closest('button');if(!b)return;
+    if(detailed&&b.hasAttribute('data-report-answer')){
+      const selected=Number(b.dataset.reportAnswer);
+      const form=reportForm();
+      if(!form.questions[state.step]?.options[selected])return;
+      if(state.answers[state.step]!==selected){
+        if(contextual&&state.step<form.offset)state.answers.length=state.step;
+        state.decision=null;
+      }
+      state.answers[state.step]=selected;
+      move(state.step+1);return;
+    }
+    if(detailed&&b.hasAttribute('data-report-case')){
+      const id=Number(b.dataset.reportCase);
+      if(detailedCurrent().suggestions.some(entry=>entry.id===id)){
+        state.decision=id;save();render();
+      }
+      return;
+    }
+    if(guided&&b.hasAttribute('data-guide-answer')){
+      const selected=Number(b.dataset.guideAnswer);
+      if(!guidedCurrent().options?.[selected])return;
+      if(state.path[state.step]!==selected)state.path.splice(state.step,state.path.length,selected);
+      move(state.step+1);return;
+    }
+    if(modern&&b.hasAttribute('data-copy-action')){
+      const current=detailed?detailedCurrent():guidedCurrent();
+      const note=detailed?contextualReportNote(reportForm(),current.primary):null;
+      const action=(note?.actions??resultActions[current.primary]?.actions)?.[Number(b.dataset.copyAction)];
+      if(action?.script)copyMessage(b,action.script,b.closest('.action-example').querySelector('.template'));
+      return;
+    }
     if(b.hasAttribute('data-answer')&&state.step>=0&&!directory){
       const q=questionOrder(state.answers)[state.step];
       if(!q)return;
@@ -975,14 +1188,27 @@ function drawChart(items) {
     if(b.hasAttribute('data-preview')){preview=Number(b.dataset.preview);confirmRestart=false;render();return;}
     switch(b.dataset.do||b.dataset.action){
       case 'home':move(-1);break;
-      case 'start':move(resumeStep(state.answers));break;
+      case 'start':move(nextStep());break;
       case 'back':move(Math.max(-1,state.step-1));break;
+      case 'change-guide':move(guidedCurrent().primary===null?0:1);break;
+      case 'change-report': {
+        const r=detailedCurrent();
+        move(r.main?reportForm().offset+r.main.group*4:reportLength-1);
+        break;
+      }
+      case 'change-report-context':move(0);break;
+      case 'review-report':move(reportLength);break;
+      case 'reset-report-choice':state.decision=null;save();render();break;
       case 'directory':case 'register':directory=true;term='';render();break;
       case 'close-directory':directory=false;render();break;
       case 'unsure':state.decision=-1;save();render();break;
       case 'reconsider':state.decision=null;preview=null;save();render();break;
       case 'return-result':preview=null;render();break;
-      case 'copy':copy(b);break;
+      case 'copy': {
+        const i=preview??report(state.answers,state.decision).primary;
+        if(i!==null)copyMessage(b,stories[i].plans[state.mode][3],root.querySelector('.template'));
+        break;
+      }
       case 'poster':void poster(b);break;
       case 'ask-restart':confirmRestart=true;render(false);root.querySelector('[data-do="restart"]').focus();break;
       case 'keep':confirmRestart=false;render(false);root.querySelector('[data-do="ask-restart"]').focus({preventScroll:true});break;
@@ -991,7 +1217,7 @@ function drawChart(items) {
   });
   render(false);
 }
-editionApp(location.hash==='#v2');
+editionApp(['#v2','#v3','#v4','#v5','#v6'].includes(location.hash)?location.hash.slice(1):'v7');
 }
 
 </script>
