@@ -62,8 +62,11 @@ const reportSections = [
 ];
 
 const reportLevels = ['很符合', '比较符合', '有一点符合', '基本不符合'];
+function flattenMap(items, map) {
+  return [].concat(...items.map(map));
+}
 function buildReportQuestions(sections, levels, skip) {
-  return sections.flatMap((section, group) => [
+  return flattenMap(sections, (section, group) => [
     { group, prompt: section.prompt, options: [...section.cases.map(([, scene]) => scene), skip], type: 'scene' },
     ...section.cases.map(([, , prompt]) => ({ group, prompt, options: levels, type: 'level' })),
   ]);
@@ -81,7 +84,7 @@ function calculateReport(answers, decision = null, form = standardReport) {
     section.cases.forEach(([id, scene, statement], index) => {
       const answer = answers[start + index + 1];
       const grade = form.grades[answer];
-      const level = grade ?? 0;
+      const level = grade || 0;
       const sceneHit = answers[start] === index;
       const levelHit = level >= 2;
       if (grade != null) answered++;
@@ -95,14 +98,16 @@ function calculateReport(answers, decision = null, form = standardReport) {
     b.count - a.count || b.level - a.level || Number(b.sceneHit) - Number(a.sceneHit));
   const confirmed = rank.filter(entry => entry.count === 2);
   const priority = confirmed.find(entry => entry.group === form.priorityGroup);
-  const leaders = priority ? [priority] : confirmed.filter(entry => entry.level === confirmed[0]?.level);
+  const topLevel = confirmed.length ? confirmed[0].level : 0;
+  const leaders = priority ? [priority] : confirmed.filter(entry => entry.level === topLevel);
   const chosen = rank.find(entry => entry.id === decision);
   const defaultMatch = leaders.reduce((best, entry) =>
     !best || dimensions[entry.group].points > dimensions[best.group].points ? entry : best, null);
-  const main = chosen ?? defaultMatch ?? rank[0] ?? null;
+  const main = chosen || defaultMatch || rank[0] || null;
   let kind = 'open';
   if (main) kind = main.count === 1 ? 'reference' : !chosen && leaders.length > 1 ? 'tied' : 'matched';
-  const suggestions = rank.filter(entry => entry.id !== main?.id);
-  return { primary: main?.id ?? null, main, kind, dimensions, suggestions, leaders };
+  const primary = main ? main.id : null;
+  const suggestions = rank.filter(entry => entry.id !== primary);
+  return { primary, main, kind, dimensions, suggestions, leaders };
 }
 

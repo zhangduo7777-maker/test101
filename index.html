@@ -29,13 +29,14 @@
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; }
 .quiz-surface { min-height: 100vh; background-color: var(--paper); color: var(--ink); }
-.access-page { width: min(100% - 32px, 480px); margin-inline: auto; padding-block: clamp(30px, 11vh, 96px) 32px; }
-.access-card { padding: clamp(20px, 6vw, 39px); border: 1px solid var(--border); border-top: 5px solid var(--red); border-radius: 9px; background: var(--surface); }
+.access-page { width: calc(100% - 32px); max-width: 480px; margin: 0 auto; padding: 30px 0 32px; padding-block: clamp(30px, 11vh, 96px) 32px; }
+.access-card { padding: 20px; padding: clamp(20px, 6vw, 39px); border: 1px solid var(--border); border-top: 5px solid var(--red); border-radius: 9px; background: var(--surface); }
 .access-card h1 { margin-top: 13px; font: 700 clamp(27px, 7.5vw, 38px)/1.28 var(--serif); }
 .access-card .intro { margin: 11px 0 22px; color: var(--muted); line-height: 1.65; }
 .access-card label { display: block; margin-bottom: 7px; font-size: 14px; font-weight: 700; }
 .access-card input { width: 100%; min-height: 48px; padding: 10px 13px; border: 1px solid #aa9680; border-radius: 6px; background: #fffdf6; color: var(--ink); font-size: 16px; }
 .access-card .button { width: 100%; margin-top: 12px; }
+.access-card .button:disabled { opacity: .7; cursor: default; }
 .access-error { margin-top: 8px; color: var(--red); font-size: 14px; line-height: 1.55; }
 p, h1, h2, h3, figure { margin: 0; }
 button, input, textarea { font: inherit; }
@@ -44,10 +45,10 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 h1:focus { outline: none; }
 a { color: #783335; text-underline-offset: 4px; }
 button[hidden], [hidden] { display: none; }
-.frame { width: min(100% - 36px, 1000px); margin-inline: auto; }
+.frame { width: calc(100% - 36px); max-width: 1000px; margin: 0 auto; }
 .text-button { background: transparent; color: var(--muted); border: 0; padding: 6px 0; min-height: 44px; font-size: 14px; font-weight: 650; }
 .text-button:hover { color: var(--red); }
-main { padding-block: 24px calc(36px + env(safe-area-inset-bottom, 0px)); }
+main { padding-top: 24px; padding-bottom: 36px; padding-block: 24px calc(36px + env(safe-area-inset-bottom, 0px)); }
 .narrow { max-width: 660px; margin-inline: auto; }
 .button { display: inline-flex; justify-content: center; align-items: center; gap: 15px; min-height: 47px; padding: 10px 17px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--night); font-weight: 700; text-align: center; text-decoration: none; }
 .button:hover { border-color: var(--red); }
@@ -230,7 +231,8 @@ main { padding-block: 24px calc(36px + env(safe-area-inset-bottom, 0px)); }
         <label for="access-code">访问码</label>
         <input id="access-code" type="text" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="输入 4 位数字" aria-describedby="access-error" required>
         <p class="access-error" id="access-error" role="alert" hidden></p>
-        <button class="button primary" type="submit">验证并进入</button>
+        <button class="button primary" id="access-submit" type="submit" disabled>正在加载测试…</button>
+        <button class="text-button" id="access-retry" type="button" hidden>刷新重试</button>
       </form>
       <noscript><p>请用支持 JavaScript 的浏览器打开。</p></noscript>
     </section>
@@ -239,50 +241,92 @@ main { padding-block: 24px calc(36px + env(safe-area-inset-bottom, 0px)); }
   <main id="app" class="frame"></main>
   <div id="notice" role="status" aria-live="polite" class="sr-only"></div>
   </div>
-<script src="./extra-stories.js"></script>
-<script src="./quiz-flow.js"></script>
-<script src="./result-actions.js"></script>
-<script src="./report-quiz.js?v=2"></script>
-<script src="./report-notes.js"></script>
-<script src="./report-contexts.js"></script>
-<script src="./report-situations.js"></script>
 <script>
-const accessKey = 'xiyou-81-access-static-v1';
-const accessForm = document.getElementById('access-form');
-const accessInput = document.getElementById('access-code');
-const accessError = document.getElementById('access-error');
+(function () {
+  var accessKey = 'xiyou-81-access-static-v1';
+  var form = document.getElementById('access-form');
+  var input = document.getElementById('access-code');
+  var error = document.getElementById('access-error');
+  var submit = document.getElementById('access-submit');
+  var retry = document.getElementById('access-retry');
+  var ready = false;
+  var timer = window.setTimeout(showLoadError, 12000);
 
-function showAssessment(focus = false) {
-  document.getElementById('access-page').hidden = true;
-  document.getElementById('quiz-surface').hidden = false;
-  if (focus) document.querySelector('#app h1')?.focus();
-}
-function showAccessError(message) {
-  accessError.textContent = message;
-  accessError.hidden = !message;
-  if (message) accessInput.setAttribute('aria-invalid', 'true');
-  else accessInput.removeAttribute('aria-invalid');
-}
-try {
-  if (localStorage.getItem(accessKey) === 'granted') showAssessment();
-} catch { /* The current tab can still be unlocked. */ }
-accessInput.addEventListener('input', () => showAccessError(''));
-accessForm.addEventListener('submit', event => {
-  event.preventDefault();
-  if (accessInput.value.normalize('NFKC').trim() !== '7531') {
-    showAccessError(accessInput.value.trim() ? '访问码不正确，请核对后再试。' : '请输入访问码。');
-    accessInput.focus();
-    accessInput.select();
-    return;
+  function showError(message, invalidCode) {
+    error.textContent = message;
+    error.hidden = !message;
+    if (invalidCode) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
   }
-  try { localStorage.setItem(accessKey, 'granted'); } catch {}
-  showAssessment(true);
-});
+  function showLoadError() {
+    if (ready) return;
+    window.clearTimeout(timer);
+    showError('测试页面没加载完整。请刷新重试。如果在微信里仍然打不开，可以用手机浏览器打开。');
+    submit.textContent = '测试暂未加载';
+    retry.hidden = false;
+  }
+  function showAssessment(focus) {
+    document.getElementById('quiz-surface').hidden = false;
+    document.getElementById('access-page').hidden = true;
+    var heading = document.querySelector('#app h1');
+    if (focus && heading) heading.focus();
+  }
+  window.assessmentAccessReady = function () {
+    if (!document.querySelector('#app h1')) {
+      showLoadError();
+      return;
+    }
+    ready = true;
+    window.clearTimeout(timer);
+    showError('');
+    retry.hidden = true;
+    submit.disabled = false;
+    submit.textContent = '验证并进入';
+    try {
+      if (localStorage.getItem(accessKey) === 'granted') showAssessment(false);
+    } catch (storageError) { /* The current tab can still be unlocked. */ }
+  };
+  window.addEventListener('load', showLoadError);
+  retry.addEventListener('click', function () { window.location.reload(); });
+  input.addEventListener('input', function () { if (ready) showError(''); });
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    if (!ready) return;
+    var code = input.value.trim();
+    var normalized = code.replace(/[０-９]/g, function (digit) {
+      return String.fromCharCode(digit.charCodeAt(0) - 0xfee0);
+    });
+    if (normalized !== '7531') {
+      showError(code ? '访问码不正确，请核对后再试。' : '请输入访问码。', true);
+      input.focus();
+      input.select();
+      return;
+    }
+    try { localStorage.setItem(accessKey, 'granted'); } catch (storageError) {}
+    showAssessment(true);
+  });
+})();
+</script>
+<script src="./extra-stories.js?v=3"></script>
+<script src="./quiz-flow.js?v=3"></script>
+<script src="./result-actions.js?v=3"></script>
+<script src="./report-quiz.js?v=3"></script>
+<script src="./report-notes.js?v=3"></script>
+<script src="./report-contexts.js?v=3"></script>
+<script src="./report-situations.js?v=3"></script>
+<script>
 
 async function loadPosterArt(container) {
   const image = container.querySelector('.cover-image img');
   if (!image) return null;
-  try { await image.decode(); } catch { return null; }
+  try {
+    if (typeof image.decode === 'function') await image.decode();
+    else if (!image.complete) await new Promise((resolve, reject) => {
+      image.addEventListener('load', resolve, { once: true });
+      image.addEventListener('error', reject, { once: true });
+    });
+  } catch (imageError) { return null; }
+  if (!image.naturalWidth) return null;
   const columns = Number(image.dataset.columns) || 1;
   const rows = Number(image.dataset.rows) || 1;
   const tile = Number(image.dataset.tile) || 0;
@@ -311,7 +355,7 @@ function drawPosterArt(context, art, height, background) {
 
 function showPoster(canvas, output, button) {
   let url;
-  try { url = canvas.toDataURL('image/png'); } catch {
+  try { url = canvas.toDataURL('image/png'); } catch (canvasError) {
     button.textContent = '当前浏览器可截屏保存';
     return false;
   }
@@ -449,7 +493,7 @@ const notice = document.getElementById('notice');
 const storageKey = 'xiyou-81-assessment-v1';
 const answerLabels = ['不太像', '有一点像', '很像'];
 const displayNames = ['两界山脱困', '救活人参果树', '三打白骨精', '女儿国留婚', '真假美猴王', '火焰山挡路', '三借芭蕉扇', '凤仙郡求雨', '通天河落水'];
-const questionOrder = [0, 1, 2].flatMap(round =>
+const questionOrder = flattenMap([0, 1, 2], round =>
   trials.map((_, index) => ({ trial: (index + round * 3) % trials.length, round })));
 const total = questionOrder.length;
 const maxScore = 6;
@@ -464,14 +508,14 @@ function loadState() {
     if (saved && Array.isArray(saved.answers) && saved.answers.length <= total &&
         saved.answers.every(value => Number.isInteger(value) && value >= 0 && value < answerLabels.length) &&
         Number.isInteger(saved.step) && saved.step >= -1 && saved.step <= saved.answers.length) return saved;
-  } catch {
+  } catch (storageError) {
     // Browsers that restrict storage can still run the quiz in this tab.
   }
   return { step: -1, answers: [] };
 }
 
 function saveState() {
-  try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch { /* State stays in this tab. */ }
+  try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch (storageError) { /* State stays in this tab. */ }
 }
 
 function artFor(index) {
@@ -658,7 +702,7 @@ async function copyTemplate(button) {
     await navigator.clipboard.writeText(value);
     button.textContent = '已复制';
     notice.textContent = '行动模板已复制';
-  } catch {
+  } catch (clipboardError) {
     const template = app.querySelector('.template');
     let input = template.querySelector('textarea');
     if (!input) {
@@ -812,15 +856,15 @@ function drawChart(items) {
   const modes=['通用','工作','生活'];
   const dimensions=stories.length, fullScore=6;
   const question=(index,round)=>({index,round,key:index+':'+round});
-  const legacyOrder=[0,1,2].flatMap(round=>baseStories.map((_,i)=>question((i+round*3)%baseStories.length,round)));
+  const legacyOrder=flattenMap([0,1,2],round=>baseStories.map((_,i)=>question((i+round*3)%baseStories.length,round)));
   const coreOrder=[9,0,10,1,11,2,12,3,13,4,14,5,6,7,8].map(i=>question(i,0));
-  const validKeys=new Set(stories.flatMap((_,i)=>[0,1,2].map(round=>question(i,round).key)));
+  const validKeys=new Set(flattenMap(stories,(_,i)=>[0,1,2].map(round=>question(i,round).key)));
   const validAnswer=v=>[0,1,2].includes(v);
   const fresh=()=>guided?{step:-1,path:[]}:detailed?{step:-1,answers:[],decision:null}:{step:-1,answers:{},decision:null,mode:0};
   function questionOrder(answers){
     if(legacy)return legacyOrder;
     const followUps=coreOrder.filter(q=>answers[q.key]>0);
-    return [...coreOrder,...[1,2].flatMap(round=>followUps.map(q=>question(q.index,round)))];
+    return [...coreOrder,...flattenMap([1,2],round=>followUps.map(q=>question(q.index,round)))];
   }
   function resumeStep(answers,order=questionOrder(answers)){
     const index=order.findIndex(q=>!validAnswer(answers[q.key]));
@@ -830,37 +874,40 @@ function drawChart(items) {
     try{
       const x=JSON.parse(localStorage.getItem(storeKey));
       if(guided){
-        const path=restoreGuidedPath(x?.path);
-        const step=Number.isInteger(x?.step)?Math.max(-1,Math.min(x.step,path.length)):-1;
+        const path=restoreGuidedPath(x && x.path);
+        const step=x&&Number.isInteger(x.step)?Math.max(-1,Math.min(x.step,path.length)):-1;
         return {step,path};
       }
       if(detailed){
         const answers=[];
-        if(Array.isArray(x?.answers)){
+        if(x&&Array.isArray(x.answers)){
           for(const value of x.answers.slice(0,reportLength)){
             if(!Number.isInteger(value)||value<0||value>3)break;
             if(latest&&!latestSituationForm(answers).questions[answers.length].options[value])break;
             answers.push(value);
           }
         }
-        const step=Number.isInteger(x?.step)?Math.max(-1,Math.min(x.step,answers.length)):-1;
-        const decision=Number.isInteger(x?.decision)&&x.decision>=0&&x.decision<dimensions?x.decision:null;
+        const step=x&&Number.isInteger(x.step)?Math.max(-1,Math.min(x.step,answers.length)):-1;
+        const decision=x&&Number.isInteger(x.decision)&&x.decision>=0&&x.decision<dimensions?x.decision:null;
         return {step,answers,decision};
       }
-      if(!x?.answers||!Number.isInteger(x.step))return fresh();
+      if(!x||!x.answers||!Number.isInteger(x.step))return fresh();
       const saved=legacy&&Array.isArray(x.answers)
-        ?Object.fromEntries(x.answers.slice(0,legacyOrder.length).map((v,i)=>[legacyOrder[i].key,v]))
-        :x.answers;
-      const answers=Object.fromEntries(Object.entries(saved).filter(([key,v])=>validKeys.has(key)&&validAnswer(v)));
+        ?x.answers.slice(0,legacyOrder.length).map((v,i)=>[legacyOrder[i].key,v])
+        :Object.entries(x.answers);
+      const answers={};
+      for(const [key,value] of saved){
+        if(validKeys.has(key)&&validAnswer(value))answers[key]=value;
+      }
       const step=Math.max(-1,Math.min(x.step,resumeStep(answers)));
       return {step,answers,decision:Number.isInteger(x.decision)&&x.decision>=-1&&x.decision<dimensions?x.decision:null,mode:validAnswer(x.mode)?x.mode:0};
-    }catch{}
+    }catch(storageError){}
     return fresh();
   }
   let state=readSaved(), directory=false, term='', preview=null, confirmRestart=false, scoresOpen=false;
   function save(){
     const persisted=legacy?{...state,answers:legacyOrder.slice(0,resumeStep(state.answers)).map(q=>state.answers[q.key])}:state;
-    try{localStorage.setItem(storeKey,JSON.stringify(persisted));}catch{}
+    try{localStorage.setItem(storeKey,JSON.stringify(persisted));}catch(storageError){}
   }
   function report(answers,decision){
     const entries=stories.map((_,i)=>({i,score:0,first:0,hits:[]}));
@@ -882,7 +929,7 @@ function drawChart(items) {
   const button=(action,label,style='text-button')=>`<button type="button" class="${style}" data-do="${action}">${label}</button>`;
   const smallArrow='<span class="arrow" aria-hidden="true">→</span>';
   const guidedCurrent=()=>guidedPage(state.path.slice(0,state.step));
-  const reportForm=()=>latest?latestSituationForm(state.answers):contextual?(contextForms[state.answers[0]]??contextForms[3]):standardReport;
+  const reportForm=()=>latest?latestSituationForm(state.answers):contextual?(contextForms[state.answers[0]]||contextForms[3]):standardReport;
   const detailedCurrent=()=>calculateReport(state.answers,state.decision,reportForm());
   function nextStep(){
     return guided?state.path.length:detailed?state.answers.length:resumeStep(state.answers);
@@ -906,9 +953,10 @@ function drawChart(items) {
   }
   function detailedQuiz(){
     const form=reportForm(), q=form.questions[state.step], step=state.step+1, total=form.questions.length;
+    const section=form.sections[q.group];
     const hint=q.type==='context'?(latest&&step===1?'如果几件事一起涌来，先想眼下最想说的那一件。':'接下来都想着刚选的这件事来答。'):q.type==='scene'?'继续想同一件事，选最明显的一项。':'这句话有多符合你刚才想到的事？';
     return `<section class="narrow guided-question report-quiz">
-      <div class="progress-row"><span>${form.sections[q.group]?.name??(step===1?'先选一件事':'说具体一点')}</span><strong>第 ${step} / ${total} 题</strong></div>
+      <div class="progress-row"><span>${section?section.name:step===1?'先选一件事':'说具体一点'}</span><strong>第 ${step} / ${total} 题</strong></div>
       <div class="progress" role="progressbar" aria-label="答题进度" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${step}"><span style="width:${100*step/total}%"></span></div>
       <div class="question-panel"><h1 tabindex="-1" id="question-title">${q.prompt}</h1><p class="q-hint">${hint}</p>
       <div class="choices" role="group" aria-labelledby="question-title">${q.options.map((label,i)=>`<button type="button" class="choice${i===3&&(q.type==='scene'||(contextual&&q.type==='level'))?' soft':''}" data-report-answer="${i}" aria-pressed="${state.answers[state.step]===i}">${label}${smallArrow}</button>`).join('')}</div>
@@ -1000,7 +1048,10 @@ function drawChart(items) {
     const reset=state.decision!==null?button('reset-report-choice','回到最初展示的一关'):'';
     if(!r.suggestions.length)return reset;
     const form=reportForm();
-    const cards=list=>list.map(({id})=>`<button type="button" data-report-case="${id}" class="choice"><span>${contextualReportNote(form,id)?.headline??stories[id].title}</span><small>查看第 ${metadata[id].number} 难 <span aria-hidden="true">→</span></small></button>`).join('');
+    const cards=list=>list.map(({id})=>{
+      const note=contextualReportNote(form,id);
+      return `<button type="button" data-report-case="${id}" class="choice"><span>${note?note.headline:stories[id].title}</span><small>查看第 ${metadata[id].number} 难 <span aria-hidden="true">→</span></small></button>`;
+    }).join('');
     const title=r.leaders.length>1?'换看其他贴近的难关':'还可以看看这些处境';
     return `<section class="panel"><h2>${title}</h2><div class="report-related">${cards(r.suggestions.slice(0,3))}
       ${r.suggestions.length>3?`<details><summary>展开其余 ${r.suggestions.length-3} 个</summary><div class="report-related">${cards(r.suggestions.slice(3))}</div></details>`:''}</div>
@@ -1017,7 +1068,7 @@ function drawChart(items) {
     }
     const {id,count,group,scene,statement,levelLabel,sceneHit,levelHit}=r.main;
     const note=contextualReportNote(form,id);
-    const {tags,scene:realScene,trap,check,lines}=note??reportNotes[id];
+    const {tags,scene:realScene,trap,check,lines}=note||reportNotes[id];
     const tied=r.kind==='tied';
     const reference=r.kind==='reference';
     const showAlternativesFirst=r.leaders.length>1;
@@ -1027,11 +1078,11 @@ function drawChart(items) {
     const evidence=`<section class="panel"><h2>你的哪些答案指向这里</h2>${note?'':`<p>${resultActions[id].perspective}</p>`}
       <div class="report-evidence">${sceneHit?`<p class="report-answer"><strong>${form.sections[group].name}里，你选了</strong>${scene}</p>`:''}
       ${levelHit?`<p class="report-answer"><strong>你觉得这句话${levelLabel}</strong>${statement}</p>`:''}</div></section>`;
-    return `<article class="result narrow report-result">${resultCover(id,role,summary,note?.headline)}
+    return `<article class="result narrow report-result">${resultCover(id,role,summary,note?note.headline:'')}
       ${showAlternativesFirst?reportRelated(r):''}${evidence}${reportChart(r)}
       <section class="panel report-brick"><div><h2>现实里会怎么发生</h2><p>${realScene}</p></div>
         <div><h2>哪里容易多耗力</h2><p>${trap}</p></div></section>
-      ${actionPanel(id,reference?'如果这关像你，可以试试':'这关可以怎么过',`<div class="report-check"><h3>怎么看出有进展</h3><p>${check}</p></div>`,note?.actions)}
+      ${actionPanel(id,reference?'如果这关像你，可以试试':'这关可以怎么过',`<div class="report-check"><h3>怎么看出有进展</h3><p>${check}</p></div>`,note?note.actions:undefined)}
       ${showAlternativesFirst?'':reportRelated(r)}
       <section class="panel"><h2>${lines.length===3?'留给自己的三句话':'留给自己的一句话'}</h2><div class="report-lines">${lines.map(line=>`<p>“${line}”</p>`).join('')}</div></section>
       ${button('poster','生成结果卡','button primary save-card')}${ending(true)}</article>`;
@@ -1056,7 +1107,7 @@ function drawChart(items) {
     const list=trialRegister.map((name,i)=>{
       const n=i+1;
       const matches=stories.filter((_,index)=>metadata[index].number===n);
-      return {n,name,matches,terms:[name,...matches.flatMap(s=>[s.title,s.tag,...(s.alias||[])])]};
+      return {n,name,matches,terms:[name,...flattenMap(matches,s=>[s.title,s.tag,...(s.alias||[])])]};
     }).filter(x=>!key||String(x.n)===key||x.terms.some(w=>w.includes(key)));
     return list.map(x=>`<li><span>第 ${x.n} 难</span><strong>${x.matches.length?x.matches.map(s=>s.title).join('、'):x.name}</strong>${x.matches.length?'<small>可测</small>':''}</li>`).join('')||'<li>没找到，换一个难名或序号试试。</li>';
   }
@@ -1077,7 +1128,11 @@ function drawChart(items) {
     }
     else if(state.step<questionOrder(state.answers).length)root.innerHTML=quiz();
     else{r=report(state.answers,state.decision);root.innerHTML=result(r);const canvas=document.getElementById('radar');if(canvas)drawChart(r.entries.map(e=>({score:e.score,trial:metadata[e.i]})));}
-    if(move){window.scrollTo(0,0);root.querySelector('h1')?.focus({preventScroll:true});}
+    if(move){
+      window.scrollTo(0,0);
+      const heading=root.querySelector('h1');
+      if(heading)heading.focus({preventScroll:true});
+    }
   }
   function move(step){state.step=step;preview=null;directory=false;confirmRestart=false;scoresOpen=false;save();render();}
   function copyMessage(button,message,holder){
@@ -1087,12 +1142,12 @@ function drawChart(items) {
       const area=document.createElement('textarea');area.value=message;area.rows=4;area.readOnly=true;area.setAttribute('aria-label','可长按复制的话术');
       holder.append(area);area.focus();area.select();button.textContent='长按选中文字复制';
     }
-    if(!navigator.clipboard?.writeText){manual();return;}
+    if(!navigator.clipboard||!navigator.clipboard.writeText){manual();return;}
     navigator.clipboard.writeText(message).then(()=>{button.textContent='已复制';notice.textContent='已复制行动话术';},manual);
   }
   async function poster(button){
     const current=detailed?detailedCurrent():null;
-    const i=detailed?current.primary:guided?guidedCurrent().primary:(preview??report(state.answers,state.decision).primary);
+    const i=detailed?current.primary:guided?guidedCurrent().primary:preview!==null?preview:report(state.answers,state.decision).primary;
     if(i===null)return;
     const note=detailed?contextualReportNote(reportForm(),i):null;
     const mode=state.mode, box=root.querySelector('.poster');
@@ -1106,7 +1161,7 @@ function drawChart(items) {
     }
     let actions;
     if(modern){
-      actions=(note?.actions??resultActions[i].actions).flatMap(({title,text})=>[
+      actions=flattenMap(note?note.actions:resultActions[i].actions,({title,text})=>[
         [title,'700 31px sans-serif','#922f31',51],
         [text,'30px sans-serif','#302438',49],
       ]);
@@ -1121,9 +1176,9 @@ function drawChart(items) {
     const cards=[
       [preview===null?'我的西游过关手记':'西游过关手记 · 参考阅读','600 26px sans-serif','#922f31',40],
       ['第'+t.number+'难 · '+s.title,'700 48px serif','#302438',64],
-      [note?.headline??s.tag,'30px sans-serif','#66576a',48],
+      [note?note.headline:s.tag,'30px sans-serif','#66576a',48],
       ...(detailed?[
-        [current.main.count+' 道题指向这关 · '+(note?.tags??reportNotes[i].tags).join(' / '),'600 25px sans-serif','#922f31',43],
+        [current.main.count+' 道题指向这关 · '+(note?note.tags:reportNotes[i].tags).join(' / '),'600 25px sans-serif','#922f31',43],
       ]:[]),
       ...actions,
     ].map(([value,font,color,lh])=>({lines:wrap(value,font),font,color,lh}));
@@ -1142,7 +1197,8 @@ function drawChart(items) {
     if(detailed&&b.hasAttribute('data-report-answer')){
       const selected=Number(b.dataset.reportAnswer);
       const form=reportForm();
-      if(!form.questions[state.step]?.options[selected])return;
+      const question=form.questions[state.step];
+      if(!question||!question.options[selected])return;
       if(state.answers[state.step]!==selected){
         if(contextual&&state.step<form.offset)state.answers.length=state.step;
         state.decision=null;
@@ -1159,15 +1215,17 @@ function drawChart(items) {
     }
     if(guided&&b.hasAttribute('data-guide-answer')){
       const selected=Number(b.dataset.guideAnswer);
-      if(!guidedCurrent().options?.[selected])return;
+      const options=guidedCurrent().options;
+      if(!options||!options[selected])return;
       if(state.path[state.step]!==selected)state.path.splice(state.step,state.path.length,selected);
       move(state.step+1);return;
     }
     if(modern&&b.hasAttribute('data-copy-action')){
       const current=detailed?detailedCurrent():guidedCurrent();
       const note=detailed?contextualReportNote(reportForm(),current.primary):null;
-      const action=(note?.actions??resultActions[current.primary]?.actions)?.[Number(b.dataset.copyAction)];
-      if(action?.script)copyMessage(b,action.script,b.closest('.action-example').querySelector('.template'));
+      const actionSource=note||resultActions[current.primary];
+      const action=actionSource&&actionSource.actions[Number(b.dataset.copyAction)];
+      if(action&&action.script)copyMessage(b,action.script,b.closest('.action-example').querySelector('.template'));
       return;
     }
     if(b.hasAttribute('data-answer')&&state.step>=0&&!directory){
@@ -1182,9 +1240,10 @@ function drawChart(items) {
       move(state.step+1);return;
     }
     if(b.hasAttribute('data-mode')){
-      state.mode=Number(b.dataset.mode);save();const i=preview??report(state.answers,state.decision).primary;
+      state.mode=Number(b.dataset.mode);save();const i=preview!==null?preview:report(state.answers,state.decision).primary;
       document.getElementById('action-panel').outerHTML=planBlock(i);
-      root.querySelector(`[data-mode="${state.mode}"]`)?.focus({preventScroll:true});
+      const modeButton=root.querySelector(`[data-mode="${state.mode}"]`);
+      if(modeButton)modeButton.focus({preventScroll:true});
       const box=root.querySelector('.poster');if(box)box.hidden=true;return;
     }
     if(b.hasAttribute('data-decide')){state.decision=Number(b.dataset.decide);save();render();return;}
@@ -1208,7 +1267,7 @@ function drawChart(items) {
       case 'reconsider':state.decision=null;preview=null;save();render();break;
       case 'return-result':preview=null;render();break;
       case 'copy': {
-        const i=preview??report(state.answers,state.decision).primary;
+        const i=preview!==null?preview:report(state.answers,state.decision).primary;
         if(i!==null)copyMessage(b,stories[i].plans[state.mode][3],root.querySelector('.template'));
         break;
       }
@@ -1222,6 +1281,7 @@ function drawChart(items) {
 }
 editionApp(['#v2','#v3','#v4','#v5','#v6'].includes(location.hash)?location.hash.slice(1):'v7');
 }
+window.assessmentAccessReady();
 
 </script>
 </body>

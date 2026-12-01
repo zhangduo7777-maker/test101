@@ -201,7 +201,8 @@ function guidedPage(path) {
   const route = guidedRoutes[path[0]];
   if (path.length === 1) return { ...route, options: [...route.options, guidedNoMatch] };
 
-  const candidate = route.options[path[1]]?.[1] ?? null;
+  const option = route.options[path[1]];
+  const candidate = option ? option[1] : null;
   if (candidate === null) return { primary: null };
   if (path.length === 2) return guidedConfirmation(candidate);
 
@@ -217,7 +218,8 @@ function restoreGuidedPath(saved) {
   const path = [];
   if (!Array.isArray(saved)) return path;
   for (const value of saved.slice(0, 4)) {
-    if (!Number.isInteger(value) || !guidedPage(path).options?.[value]) break;
+    const options = guidedPage(path).options;
+    if (!Number.isInteger(value) || !options || !options[value]) break;
     path.push(value);
   }
   return path;

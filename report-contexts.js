@@ -80,7 +80,7 @@ const contextThemes = [
 ];
 
 function buildContextForm(choice) {
-  const theme = contextThemes[choice] ?? contextThemes[3];
+  const theme = contextThemes[choice] || contextThemes[3];
   const sections = theme.order
     ? theme.order.map(group => {
         const source = reportSections[group];
@@ -146,7 +146,8 @@ const familyReports = [
 ];
 
 function contextualReportNote(form, id) {
-  const data = form.notes?.[id] ?? [relationshipReports, familyReports][form.theme]?.[id];
+  const themeNotes = [relationshipReports, familyReports][form.theme];
+  const data = (form.notes && form.notes[id]) || (themeNotes && themeNotes[id]);
   if (!data) return null;
   const [headline, scene, trap, check, actions, lines] = data;
   return {

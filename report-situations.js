@@ -586,8 +586,8 @@ function situationForm(group, route) {
   const routeQuestion = { type: 'context', prompt: group.prompt, options: group.routes.map(item => item.label) };
   const opening = [situationQuestion, routeQuestion];
   const base = contextForms[route.base];
-  const label = route.labelForReport ?? base?.label ?? (route.job ? '失业与求职' : route.focus.name);
-  let sections = base?.sections ?? dailySections;
+  const label = route.labelForReport || (base && base.label) || (route.job ? '失业与求职' : route.focus.name);
+  let sections = base ? base.sections : dailySections;
   let notes = base ? null : dailyNotes;
   if (route.job) {
     sections = jobSections;
@@ -598,11 +598,12 @@ function situationForm(group, route) {
     const original = sections[index];
     const focusedCases = original.cases.map(([id], i) => [id, cases[i].scene, cases[i].statement]);
     sections = [{ ...original, name, prompt, cases: focusedCases }, ...sections.filter((_, i) => i !== index)];
-    notes = {...notes, ...Object.fromEntries(focusedCases.map(([id], i) => [id, cases[i].note]))};
+    notes = { ...notes };
+    focusedCases.forEach(([id], i) => { notes[id] = cases[i].note; });
   }
   return {
     label,
-    theme: base?.theme,
+    theme: base ? base.theme : null,
     notes,
     onUnclear: route.onUnclear,
     sections,
@@ -616,6 +617,6 @@ function situationForm(group, route) {
 
 const situationForms = situationGroups.map(group => group.routes.map(route => situationForm(group, route)));
 function latestSituationForm(answers) {
-  const forms = situationForms[answers[0]] ?? situationForms[3];
-  return forms[answers[1]] ?? forms[0];
+  const forms = situationForms[answers[0]] || situationForms[3];
+  return forms[answers[1]] || forms[0];
 }
